@@ -53,12 +53,15 @@ TEMPLATES = [
 WSGI_APPLICATION = 'config.wsgi.application'
 
 
-# Use DATABASE_URL env var when set (Render sets this automatically for Postgres).
+# Use DATABASE_URL env var when set (in production this points at a Neon Postgres database).
 # Falls back to local SQLite for development.
 DATABASES = {
     'default': dj_database_url.config(
         default=f'sqlite:///{BASE_DIR / "db.sqlite3"}',
         conn_max_age=600,
+        # Neon suspends idle databases and drops open connections, so check a
+        # reused connection before each request instead of erroring on a dead one.
+        conn_health_checks=True,
     )
 }
 
